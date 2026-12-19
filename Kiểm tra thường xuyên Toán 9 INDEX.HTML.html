@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiểm tra thường xuyên Toán 9</title>
+<meta name="claude:search" content="Web app kiểm tra trắc nghiệm Toán lớp 9: học sinh nhập họ tên, lớp, làm 16 câu nhiều lựa chọn và 1 câu đúng sai, mỗi câu đúng 0,5 điểm, xem điểm ngay và lưu bảng điểm cả lớp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#667085;--pr:#2f5bea;--ok:#12805c;--no:#c62828;--bd:#dfe3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--card:#1e2433;--tx:#eef1f8;--mu:#9aa4bb;--pr:#6f93ff;--ok:#3ecf9b;--no:#ff7b7b;--bd:#323a50}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2rem 0}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem;margin:4px 0 12px}
+button{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer}button.s{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+.q b{display:block;margin-bottom:6px}.o{display:block;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin:5px 0;cursor:pointer}.o input{margin-right:8px}
+.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.o.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,transparent)}
+.tf{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)}.tf label{margin-left:10px}
+.big{font-size:2.4rem;font-weight:700;color:var(--pr)}.mu{color:var(--mu)}.tabs{display:flex;gap:8px;margin:8px 0}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>📐 Kiểm tra thường xuyên – Toán 9</h1>
+<div class="tabs"><button id="tT" class="s">Làm bài</button><button id="tL" class="s hide">Danh sách điểm (GV)</button></div>
+
+<section id="vT">
+ <div id="sIn" class="card">
+  <label>Họ và tên</label><input type="text" id="nm" placeholder="Nguyễn Văn A">
+  <label>Lớp</label><input type="text" id="cl" placeholder="9A1">
+  <p class="mu">16 câu nhiều lựa chọn (0,5 điểm/câu) + 1 câu đúng – sai (0,5 điểm/ý). Tối đa 10 điểm.</p>
+  <button id="go">Bắt đầu làm bài</button>
+ </div>
+ <div id="sQ" class="hide"><div id="qs"></div><button id="sub">Nộp bài</button></div>
+ <div id="sR" class="card hide"></div>
+</section>
+
+<section id="vL" class="hide card">
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button id="csv" class="s">Tải CSV</button><button id="rf" class="s">Làm mới</button></div>
+ <div class="tw"><table><thead><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Thời gian</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p id="note" class="mu"></p>
+</section>
+</main>
+<script>
+const MC=[
+["Căn bậc hai số học của 49 là",["−7","7","±7","24,5"],1],
+["Giá trị của ³√(−8) bằng",["−4","4","−2","2"],2],
+["Giá trị của √(25/36) là",["5/6","−5/6","25/6","6/5"],0],
+["Với x < 0, biểu thức √(x²) bằng",["x","−x","x²","−x²"],1],
+["Rút gọn √50 được kết quả",["2√5","5√2","25√2","10√5"],1],
+["Với a ≥ 0, rút gọn √(12a²) được",["2a√3","4a√3","6a√2","2a√6"],0],
+["Nghiệm của phương trình 2x − 3 = 5 là",["1","2","4","−4"],2],
+["Cặp số nào là nghiệm của hệ { x + y = 5; x − y = 1 }?",["(2; 3)","(3; 2)","(4; 1)","(1; 4)"],1],
+["Hệ phương trình { 2x + y = 7; x − y = 2 } có nghiệm là",["(1; 5)","(2; 3)","(3; 1)","(4; −1)"],2],
+["Bất phương trình 3x − 6 > 0 có nghiệm là",["x > 2","x < 2","x ≥ 2","x ≤ 2"],0],
+["Nghiệm của bất phương trình −2x + 4 ≤ 0 là",["x ≤ 2","x < 2","x ≥ 2","x > 2"],2],
+["Giá trị của sin 30° bằng",["√3/2","1/2","1","0"],1],
+["Giá trị của cos 60° bằng",["1/2","√3/2","1","0"],0],
+["Tam giác ABC vuông tại A, AB = 6 cm, AC = 8 cm. Độ dài BC bằng",["7 cm","9 cm","10 cm","14 cm"],2],
+["Hai đường tròn có bán kính 6 cm và 4 cm, khoảng cách hai tâm bằng 10 cm. Hai đường tròn",["cắt nhau tại hai điểm","tiếp xúc ngoài","tiếp xúc trong","ở ngoài nhau và không tiếp xúc"],1],
+["Đường thẳng d tiếp xúc với đường tròn (O) tại A khi",["OA song song d","OA vuông góc d tại A","OA nằm trên d","A không thuộc d"],1]];
+const TF=[["√81 = 9.",true],["Với mọi số thực x, √(x²) = x.",false],["Phương trình 3x + 2 = 11 có nghiệm x = 3.",true],["Hệ { x + y = 4; x − y = 0 } có nghiệm (2; 2).",true]];
+const L="ABCD",$=id=>document.getElementById(id);
+const fmt=n=>String(n).replace(".",",");
+let db=null,rows=[],local=[],info=null;
+try{local=JSON.parse(localStorage.getItem("kq9")||"[]")}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function tab(t){$("vT").classList.toggle("hide",t!=="T");$("vL").classList.toggle("hide",t!=="L");if(t==="L")load()}
+$("tT").onclick=()=>tab("T");$("tL").onclick=()=>tab("L");$("rf").onclick=load;
+
+$("go").onclick=()=>{
+ const n=$("nm").value.trim(),c=$("cl").value.trim();
+ if(!n||!c){alert&&0;$("go").textContent="Vui lòng nhập họ tên và lớp";setTimeout(()=>$("go").textContent="Bắt đầu làm bài",1800);return}
+ info={n,c};$("sIn").classList.add("hide");$("sQ").classList.remove("hide");build();
+};
+function build(){
+ let h="<h3>I. Trắc nghiệm nhiều lựa chọn</h3>";
+ MC.forEach((q,i)=>{h+=`<div class="card q"><b>Câu ${i+1}. ${esc(q[0])}</b>`+q[1].map((o,j)=>`<label class="o" data-q="${i}" data-o="${j}"><input type="radio" name="q${i}" value="${j}">${L[j]}. ${esc(o)}</label>`).join("")+"</div>"});
+ h+=`<h3>II. Đúng – Sai</h3><div class="card q"><b>Câu 17. Xét các khẳng định về căn thức và phương trình:</b>`+TF.map((t,i)=>`<div class="tf" data-t="${i}"><span>${"abcd"[i]}) ${esc(t[0])}</span><span><label><input type="radio" name="t${i}" value="1">Đ</label><label><input type="radio" name="t${i}" value="0">S</label></span></div>`).join("")+"</div>";
+ $("qs").innerHTML=h;
+}
+$("sub").onclick=async()=>{
+ const un=MC.filter((_,i)=>!document.querySelector(`input[name=q${i}]:checked`)).length+TF.filter((_,i)=>!document.querySelector(`input[name=t${i}]:checked`)).length;
+ if(un&&!confirm(`Còn ${un} ý chưa trả lời. Vẫn nộp bài?`))return;
+ let a=0,b=0;
+ MC.forEach((q,i)=>{const s=document.querySelector(`input[name=q${i}]:checked`);const v=s?+s.value:-1;if(v===q[2])a++;
+  document.querySelectorAll(`[data-q="${i}"]`).forEach(l=>{const j=+l.dataset.o;if(j===q[2])l.classList.add("ok");else if(j===v)l.classList.add("no")})});
+ TF.forEach((t,i)=>{const s=document.querySelector(`input[name=t${i}]:checked`);if(s&&(s.value==="1")===t[1])b++;
+  const d=document.querySelector(`[data-t="${i}"]`);const m=document.createElement("b");m.textContent=" → "+(t[1]?"Đ":"S");m.style.color=s&&(s.value==="1")===t[1]?"var(--ok)":"var(--no)";d.firstElementChild.append(m)});
+ document.querySelectorAll("#qs input").forEach(x=>x.disabled=true);
+ $("sub").classList.add("hide");
+ const score=a*0.5+b*0.5;
+ const rec={name:info.n,cls:info.c,score,mc:a,tf:b,at:new Date().toISOString()};
+ $("sR").classList.remove("hide");
+ $("sR").innerHTML=`<div class="mu">${esc(info.n)} – Lớp ${esc(info.c)}</div><div class="big">${fmt(score)} / 10 điểm</div><p>Đúng ${a}/16 câu nhiều lựa chọn (${fmt(a*0.5)} điểm) và ${b}/4 ý đúng – sai (${fmt(b*0.5)} điểm).</p><p id="sv" class="mu">Đang lưu điểm…</p><button id="again">Học sinh khác làm bài</button>`;
+ $("again").onclick=()=>location.reload();
+ $("sR").scrollIntoView({behavior:"smooth"});
+ const ok=await save(rec);
+ $("sv").textContent=ok==="db"?"✅ Bài làm đã được gửi cho giáo viên.":"⚠️ Chưa gửi được cho giáo viên. Em hãy báo giáo viên và đưa điểm trên màn hình này.";
+};
+async function getDb(){if(db!==null)return db||null;try{db=(await claude.use("db"))||false}catch(e){db=false}return db||null}
+async function save(r){
+ local.push(r);try{localStorage.setItem("kq9",JSON.stringify(local))}catch(e){}
+ const d=await getDb();
+ if(d){try{const u=await claude.use("user");const id=await u.id();await d.collection("results").doc(id).set(r);return "db"}catch(e){}}
+ return "local";
+}
+async function load(){
+ let list=local.slice(),src="thiết bị này";
+ const d=await getDb();
+ if(d){try{const s=await d.collection("results").get();const x=s.docs.map(k=>k.data());if(x.length||!list.length){list=x;src="danh sách chung"}}catch(e){}}
+ rows=list.sort((p,q)=>q.at<p.at?-1:1);
+ $("tb").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td><td><b>${fmt(r.score)}</b></td><td>${new Date(r.at).toLocaleString("vi-VN")}</td></tr>`).join(""):`<tr><td colspan="5" class="mu">Chưa có học sinh nào nộp bài.</td></tr>`;
+ $("note").textContent=`Nguồn: ${src} · ${rows.length} bài`;
+}
+claude.use("user").then(async u=>{try{if(u&&(await u.canEdit()||await u.isOwner()))$("tL").classList.remove("hide")}catch(e){}}).catch(()=>{});
+$("csv").onclick=async()=>{
+ const t="\ufeffSTT,Họ tên,Lớp,Điểm,Thời gian\n"+rows.map((r,i)=>[i+1,r.name,r.cls,fmt(r.score),new Date(r.at).toLocaleString("vi-VN")].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ try{const d=await claude.use("downloads");if(d){await d.save({filename:"bang-diem-toan-9.csv",data:t});return}}catch(e){}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="bang-diem-toan-9.csv";a.click();
+};
+</script>
+</body>
+</html>
